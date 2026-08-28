@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyBank — Self-Service Kiosk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2A24;
+    --ink-soft:#3E5048;
+    --paper:#EFEEE1;
+    --paper-soft:#E5E2D0;
+    --paper-line:#C9C4AC;
+    --primary:#0F4C3A;
+    --primary-dark:#0A362A;
+    --primary-tint:#DCE8E1;
+    --brass:#B8912F;
+    --brass-light:#E4C878;
+    --brass-dark:#8A6C21;
+    --danger:#8C2F2F;
+    --danger-tint:#F2E1DE;
+    --success:#14503E;
+    --success-tint:#DCE8E1;
+    --pending:#9A7521;
+    --pending-tint:#F1E7CE;
+    --counter-bg:#181410;
+    --counter-bg-2:#231C15;
+    --bezel:#2B2318;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, #3a2f20 0%, transparent 60%),
+      linear-gradient(180deg, var(--counter-bg-2) 0%, var(--counter-bg) 100%);
+    font-family:var(--font-body);
+    color:var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .kiosk{
+    width:100%;
+    max-width:640px;
+    position:relative;
+  }
+  .kiosk-signage{
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .kiosk-signage .mark{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.24em;
+    color:var(--brass-light);
+    text-transform:uppercase;
+  }
+  .kiosk-signage .sub{
+    font-family:var(--font-body);
+    font-size:11px;
+    letter-spacing:.1em;
+    color:#8a8070;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .bezel{
+    background:linear-gradient(180deg,#33291B 0%, var(--bezel) 100%);
+    border-radius:30px;
+    padding:16px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,.6),
+      inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;
+  }
+  .rivet{
+    position:absolute;
+    width:8px;height:8px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--brass-light), var(--brass-dark) 70%);
+    box-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+  .rivet.tl{top:10px;left:10px;}
+  .rivet.tr{top:10px;right:10px;}
+  .rivet.bl{bottom:10px;left:10px;}
+  .rivet.br{bottom:10px;right:10px;}
+  .screen{
+    background:var(--paper);
+    border-radius:18px;
+    min-height:560px;
+    overflow:hidden;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.15);
+    display:flex;
+    flex-direction:column;
+  }
+  .screen-header{
+    background:linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color:var(--paper);
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .screen-header .brandline{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .screen-header .brandline .glyph{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:22px;
+    color:var(--brass-light);
+  }
+  .screen-header .brandline .name{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:.01em;
+  }
+  .screen-header .tag{
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:rgba(239,238,225,.65);
+  }
+  .hdr-right{
+    text-align:right;
+    font-size:11px;
+    color:rgba(239,238,225,.75);
+    line-height:1.5;
+  }
+  .hdr-right b{color:var(--brass-light); font-family:var(--font-mono); font-weight:600;}
+  .screen-body{
+    padding:24px 22px 26px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  h1.title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:26px;
+    margin:0;
+    line-height:1.15;
+  }
+  p.lede{
+    margin:0;
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.55;
+  }
+  .btn-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:6px;
+  }
+  @media (max-width:480px){ .btn-grid{grid-template-columns:1fr;} }
+  .tile{
+    background:var(--paper-soft);
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    padding:18px 16px;
+    text-align:left;
+    cursor:pointer;
+    font-family:var(--font-body);
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-height:92px;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .tile:hover{background:#EAE7D6;}
+  .tile:active{transform:translateY(1px) scale(.99);}
+  .tile .ic{font-size:22px;}
+  .tile .tlabel{font-family:var(--font-display); font-weight:600; font-size:15px; color:var(--ink);}
+  .tile .tsub{font-size:12px; color:var(--ink-soft);}
+  .btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14.5px;
+    border:none;
+    border-radius:12px;
+    padding:15px 20px;
+    cursor:pointer;
+    min-height:52px;
+    transition:transform .1s ease, box-shadow .1s ease, filter .1s ease;
+    width:100%;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--primary); color:var(--paper);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-brass{background:var(--brass); color:#241B05;}
+  .btn-brass:hover{filter:brightness(1.06);}
+  .btn-ghost{background:transparent; color:var(--primary); border:1.5px solid var(--primary);}
+  .btn-ghost:hover{background:var(--primary-tint);}
+  .btn-danger{background:var(--danger); color:var(--paper);}
+  .btn-danger:hover{filter:brightness(1.08);}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn-row .btn{width:auto; flex:1; min-width:130px;}
+  .btn:focus-visible, .tile:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--brass); outline-offset:2px;
+  }
+  label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    display:block;
+    margin-bottom:5px;
+  }
+  .field{margin-bottom:14px;}
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=date], select, textarea{
+    width:100%;
+    font-family:var(--font-mono);
+    font-size:15px;
+    padding:12px 13px;
+    border-radius:10px;
+    border:1.5px solid var(--paper-line);
+    background:#FBFAF3;
+    color:var(--ink);
+  }
+  textarea{font-family:var(--font-body); resize:vertical; min-height:70px;}
+  .field-error{color:var(--danger); font-size:12px; margin-top:5px; font-weight:600;}
+  .helptext{font-size:11px; color:var(--ink-soft); margin-top:4px;}
+  .stamp{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:7px;
+    border:2px solid currentColor;
+    transform:rotate(-3deg);
+  }
+  .stamp.pending{color:var(--pending); background:var(--pending-tint);}
+  .stamp.approved{color:var(--success); background:var(--success-tint);}
+  .stamp.rejected{color:var(--danger); background:var(--danger-tint);}
+  .stamp.open{color:var(--pending); background:var(--pending-tint);}
+  .stamp.resolved{color:var(--success); background:var(--success-tint);}
+  .card{
+    background:var(--paper-soft);
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    padding:16px 17px;
+  }
+  .card + .card{margin-top:10px;}
+  .receipt{
+    background:#FBFAF3;
+    border-radius:2px;
+    padding:20px 20px 16px;
+    position:relative;
+    background-image:
+      linear-gradient(90deg, transparent 0, transparent calc(100% - 1px)),
+      radial-gradient(circle, var(--paper) 3px, transparent 3px);
+    background-size:100% 100%, 14px 14px;
+    background-position:0 0, -7px -7px;
+    border:1px dashed var(--paper-line);
+  }
+  .ledger-line{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    font-family:var(--font-mono);
+    font-size:13.5px;
+    padding:6px 0;
+    border-bottom:1px dotted var(--paper-line);
+  }
+  .ledger-line:last-child{border-bottom:none;}
+  .ledger-line .desc{color:var(--ink-soft); white-space:nowrap;}
+  .ledger-line .fill{flex:1; border-bottom:1px dotted var(--paper-line); margin-bottom:4px;}
+  .ledger-line .amt{font-weight:600; white-space:nowrap;}
+  .amt.pos{color:var(--success);}
+  .amt.neg{color:var(--danger);}
+  .balance-display{
+    text-align:center;
+    padding:18px 10px 10px;
+  }
+  .balance-display .lbl{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+  .balance-display .num{font-family:var(--font-mono); font-weight:700; font-size:38px; color:var(--primary-dark); margin-top:4px;}
+  .metric{
+    background:var(--paper-soft);
+    border:1px solid var(--paper-line);
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .metric .mlbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); font-weight:600;}
+  .metric .mnum{font-family:var(--font-mono); font-weight:700; font-size:21px; color:var(--primary-dark); margin-top:3px;}
+  .metric-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  @media (max-width:480px){ .metric-grid{grid-template-columns:1fr 1fr;} }
+  .tabs{display:flex; gap:6px; border-bottom:1.5px solid var(--paper-line); margin-bottom:14px; overflow-x:auto;}
+  .tab{
+    font-family:var(--font-body); font-weight:600; font-size:13px;
+    padding:9px 12px; cursor:pointer; color:var(--ink-soft);
+    border-bottom:2.5px solid transparent; white-space:nowrap;
+  }
+  .tab.active{color:var(--primary-dark); border-bottom-color:var(--brass);}
+  .toast{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper); padding:11px 18px;
+    border-radius:10px; font-size:13px; font-weight:600; z-index:999;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    max-width:90vw;
+  }
+  .otp-box{
+    background:var(--pending-tint); border:1.5px dashed var(--pending);
+    border-radius:10px; padding:14px 16px; text-align:center;
+  }
+  .otp-box .lbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--pending); font-weight:700;}
+  .otp-box .code{font-family:var(--font-mono); font-weight:700; font-size:28px; letter-spacing:.2em; color:#3D2E06; margin-top:4px;}
+  .back-link{
+    background:none; border:none; color:var(--ink-soft); font-family:var(--font-body);
+    font-size:13px; font-weight:600; cursor:pointer; padding:4px 0; text-align:left;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .back-link:hover{color:var(--primary-dark);}
+  .empty{
+    text-align:center; padding:30px 10px; color:var(--ink-soft); font-size:13.5px;
+  }
+  .spinner-wrap{display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 10px; color:var(--ink-soft); font-size:13px;}
+  .spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--paper-line);border-top-color:var(--primary);animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .row-item{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--paper-line);}
+  .row-item:last-child{border-bottom:none;}
+  .footer-note{text-align:center; font-size:11px; color:#7d7461; margin-top:14px; letter-spacing:.02em;}
+  .kv{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-soft);}
+  .pin-inputs{display:flex; gap:8px; justify-content:center;}
+  .pin-inputs input{width:48px; text-align:center; font-size:20px; padding:10px 0;}
+
+  .status-chip{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .status-good{background:var(--success-tint);color:var(--success);}
+  .status-warn{background:var(--pending-tint);color:var(--pending);}
+  .status-bad{background:var(--danger-tint);color:var(--danger);}
+  .priority-high{color:var(--danger);font-weight:700;}
+  .priority-medium{color:var(--pending);font-weight:700;}
+  .priority-low{color:var(--success);font-weight:700;}
+  .ops-section-title{font-family:var(--font-display);font-size:17px;margin:2px 0 8px;}
+  .mini-note{font-size:11px;color:var(--ink-soft);line-height:1.45;}
+</style>
+</head>
+<body>
+<div class="kiosk">
+  <div class="kiosk-signage">
+    <div class="mark">MyBank</div>
+    <div class="sub">Self-service branch kiosk · demo</div>
+  </div>
+  <div class="bezel">
+    <div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+    <div class="screen" id="screen"></div>
+  </div>
+  <div class="footer-note">Demo terminal — no real funds move. All data is stored for this demo only.</div>
+</div>
+
+<script>
+/* ---------- state ---------- */
+let view = 'home';
+let vparams = {};
+let session = { role: null, account: null }; // role: 'customer' | 'ops'
+let currentOTP = null;
+let draftApp = null;
+let opsData = null;
+let opsTab = 'overview';
+let opsRole = 'maker';
+let srTab = 'new';
+let toastTimer = null;
+
+const screenEl = document.getElementById('screen');
+
+/* ---------- utils ---------- */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(n){ return new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0}).format(Math.round(n||0)); }
+function fdate(ts){ return new Date(ts).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'}); }
+function genOTP(){ return String(Math.floor(100000 + Math.random()*900000)); }
+function genAppId(){ return 'APP-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); }
+function genSrId(){ return 'SR-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); }
+function genAccountNumber(){ return '40' + String(Math.floor(10000000 + Math.random()*89999999)); }
+function genExId(){ return 'EXC-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); }
+function slaInfo(createdAt, targetHours=24){
+  const hours=(Date.now()-createdAt)/3600000;
+  const status=hours>targetHours?'breached':hours>targetHours/2?'warning':'within';
+  return {hours, status, targetHours, text:hours<1?Math.max(0,Math.round(hours*60))+' min':hours.toFixed(1)+' hrs'};
+}
+function slaBadge(createdAt,targetHours=24){
+  const x=slaInfo(createdAt,targetHours);
+  const cls=x.status==='breached'?'status-bad':x.status==='warning'?'status-warn':'status-good';
+  const label=x.status==='breached'?'SLA BREACHED':x.status==='warning'?'SLA WARNING':'WITHIN SLA';
+  return `<span class="status-chip ${cls}">${label} · ${x.text}</span>`;
+}
+function toast(msg){
+  let el = document.getElementById('toastEl');
+  if(el) el.remove();
+  el = document.createElement('div');
+  el.id='toastEl'; el.className='toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.remove(); }, 3200);
+}
+function setView(v, params={}){ view = v; vparams = params; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ---------- storage helpers (all shared: true — visible to every user of this kiosk) ---------- */
+/* ---------- storage with local browser fallback ---------- */
+const LS_PREFIX='meridian_bank_';
+function lsSet(key,obj){ try{ localStorage.setItem(LS_PREFIX+key,JSON.stringify(obj)); return true; }catch(e){ return false; } }
+function lsGet(key){ try{ const v=localStorage.getItem(LS_PREFIX+key); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function lsList(prefix){ try{ const out=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS_PREFIX+prefix)){const v=lsGet(k.slice(LS_PREFIX.length));if(v)out.push(v);}} return out; }catch(e){return [];} }
+
+async function platformSet(key,obj){
+  if(window.storage && typeof window.storage.set==='function'){
+    try{ await window.storage.set(key,JSON.stringify(obj),true); return true; }catch(e){}
+  }
+  return lsSet(key,obj);
+}
+async function platformGet(key){
+  if(window.storage && typeof window.storage.get==='function'){
+    try{ const r=await window.storage.get(key,true); if(r&&r.value)return JSON.parse(r.value); }catch(e){}
+  }
+  return lsGet(key);
+}
+async function platformList(prefix){
+  const fallback=lsList(prefix);
+  if(window.storage && typeof window.storage.list==='function'){
+    try{
+      const r=await window.storage.list(prefix,true);
+      if(r&&r.keys&&r.keys.length){
+        const out=[];
+        for(const k of r.keys){const v=await platformGet(k);if(v)out.push(v);}
+        return out;
+      }
+    }catch(e){}
+  }
+  return fallback;
+}
+async function saveApp(app){ const ok=await platformSet('app:'+app.id,app); if(!ok)toast('Could not save in this browser.'); return ok; }
+async function getApp(id){ return platformGet('app:'+id); }
+async function listApps(){ const out=await platformList('app:'); return out.sort((a,b)=>b.createdAt-a.createdAt); }
+
+async function saveCustomer(c){ const ok=await platformSet('customer:'+c.accountNumber,c); if(!ok)toast('Could not save in this browser.'); return ok; }
+async function getCustomer(accNum){ return platformGet('customer:'+accNum); }
+async function listCustomers(){ const out=await platformList('customer:'); return out.sort((a,b)=>b.createdAt-a.createdAt); }
+
+async function saveSR(sr){ const ok=await platformSet('sr:'+sr.id,sr); if(!ok)toast('Could not save in this browser.'); return ok; }
+async function listSRs(){ const out=await platformList('sr:'); return out.sort((a,b)=>b.createdAt-a.createdAt); }
+
+async function saveAudit(log){ return platformSet('audit:'+log.id,log); }
+async function addAudit(staff, action, refId, module='Operations'){
+  return saveAudit({id:'AUD-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase(),staff,action,refId,module,timestamp:Date.now()});
+}
+async function listAudits(){ const out=await platformList('audit:'); return out.sort((a,b)=>b.timestamp-a.timestamp); }
+async function saveException(ex){ return platformSet('exception:'+ex.id,ex); }
+async function listExceptions(){ const out=await platformList('exception:'); return out.sort((a,b)=>b.createdAt-a.createdAt); }
+async function raiseException(type, details, amount=0, priority='High', refId=''){
+  const ex={id:genExId(),type,details,amount:Number(amount)||0,priority,status:'open',referenceId:refId,createdAt:Date.now()};
+  await saveException(ex); return ex;
+}
+
+/* ---------- header ---------- */
+function headerHTML(tag){
+  let right = '';
+  if(session.role === 'customer' && session.account){
+    right = `<div class="hdr-right">Acct <b>••••${esc(session.account.accountNumber.slice(-4))}</b><br>${esc(session.account.name.split(' ')[0])}</div>`;
+  } else if(session.role === 'ops'){
+    right = `<div class="hdr-right">Staff terminal<br><b>OPS</b></div>`;
+  }
+  return `
+  <div class="screen-header">
+    <div class="brandline"><span class="glyph" aria-label="Bank">🏦</span><span class="name">MyBank</span></div>
+    ${right}
+  </div>`;
+}
+
+/* ---------- render router ---------- */
+function render(){
+  screenEl.innerHTML = headerHTML() + '<div class="screen-body" id="body"></div>';
+  const body = document.getElementById('body');
+  const map = {
+    'home': viewHome,
+    'open-form': viewOpenForm,
+    'open-otp': viewOpenOtp,
+    'open-success': viewOpenSuccess,
+    'track': viewTrack,
+    'login': viewLogin,
+    'dashboard': viewDashboard,
+    'deposit': viewDeposit,
+    'withdraw': viewWithdraw,
+    'transfer': viewTransfer,
+    'statement': viewStatement,
+    'service': viewService,
+    'ops-login': viewOpsLogin,
+    'ops-dashboard': viewOpsDashboard,
+  };
+  (map[view] || viewHome)(body);
+}
+
+/* ---------- HOME ---------- */
+function viewHome(body){
+  body.innerHTML = `
+    <div class="eyebrow">Welcome</div>
+    <h1 class="title">How can we help you today?</h1>
+    <p class="lede">Open an account, manage your money, or track a pending application — all from this terminal.</p>
+    <div class="btn-grid">
+      <button class="tile" onclick="setView('open-form')">
+        <span class="ic">🏦</span>
+        <span class="tlabel">Open new account</span>
+        <span class="tsub">Start a fresh savings account</span>
+      </button>
+      <button class="tile" onclick="setView('login')">
+        <span class="ic">👤</span>
+        <span class="tlabel">Existing customer</span>
+        <span class="tsub">Log in to your account</span>
+      </button>
+      <button class="tile" onclick="setView('track')">
+        <span class="ic">📋</span>
+        <span class="tlabel">Track application</span>
+        <span class="tsub">Check status with your App ID</span>
+      </button>
+      <button class="tile" onclick="setView('ops-login')">
+        <span class="ic">⚙️</span>
+        <span class="tlabel">Bank staff</span>
+        <span class="tsub">Operations dashboard</span>
+      </button>
+    </div>
+  `;
+}
+
+/* ---------- OPEN ACCOUNT: STEP 1 FORM ---------- */
+function viewOpenForm(body){
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('home')">← Back</button>
+    <div class="eyebrow">New account</div>
+    <h1 class="title">Tell us about yourself</h1>
+    <form id="openForm" onsubmit="return false;">
+      <div class="field"><label>Full name</label><input type="text" id="f_name" placeholder="Asha Rao"></div>
+      <div class="field"><label>Email</label><input type="email" id="f_email" placeholder="asha@example.com"></div>
+      <div class="field"><label>Mobile number</label><input type="tel" id="f_phone" placeholder="10-digit mobile number" maxlength="10"></div>
+      <div class="field"><label>Date of birth</label><input type="date" id="f_dob"></div>
+      <div class="field"><label>Address</label><textarea id="f_addr" placeholder="Street, city, state, PIN code"></textarea></div>
+      <div class="field"><label>Opening deposit</label><input type="number" id="f_deposit" placeholder="Minimum ₹500" min="500"></div>
+      <div class="field"><label>Set a 4-digit PIN</label><input type="password" id="f_pin" placeholder="4-digit PIN" maxlength="4" inputmode="numeric"></div>
+      <div class="field"><label>Confirm PIN</label><input type="password" id="f_pin2" placeholder="Re-enter PIN" maxlength="4" inputmode="numeric"></div>
+      <div id="openErr" class="field-error" style="display:none;"></div>
+      <button class="btn btn-primary" onclick="submitOpenForm()">Continue to verification</button>
+    </form>
+  `;
+}
+function submitOpenForm(){
+  const name = document.getElementById('f_name').value.trim();
+  const email = document.getElementById('f_email').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
+  const dob = document.getElementById('f_dob').value;
+  const addr = document.getElementById('f_addr').value.trim();
+  const deposit = parseFloat(document.getElementById('f_deposit').value);
+  const pin = document.getElementById('f_pin').value.trim();
+  const pin2 = document.getElementById('f_pin2').value.trim();
+  const err = document.getElementById('openErr');
+  const showErr = (m)=>{ err.textContent = m; err.style.display='block'; };
+  if(!name || !email || !phone || !dob || !addr){ showErr('Fill in every field to continue.'); return; }
+  if(!/^\S+@\S+\.\S+$/.test(email)){ showErr('Enter a valid email address.'); return; }
+  if(!/^\d{10}$/.test(phone)){ showErr('Mobile number must be 10 digits.'); return; }
+  if(!deposit || deposit < 500){ showErr('Opening deposit must be at least ₹500.'); return; }
+  if(!/^\d{4}$/.test(pin)){ showErr('PIN must be exactly 4 digits.'); return; }
+  if(pin !== pin2){ showErr('PIN and confirmation do not match.'); return; }
+  err.style.display='none';
+  draftApp = { name, email, phone, dob, address: addr, initialDeposit: deposit, pin };
+  currentOTP = genOTP();
+  setView('open-otp');
+}
+
+/* ---------- OPEN ACCOUNT: OTP ---------- */
+function viewOpenOtp(body){
+  if(!draftApp){ setView('open-form'); return; }
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('open-form')">← Back</button>
+    <div class="eyebrow">Verify your mobile</div>
+    <h1 class="title">Enter the verification code</h1>
+    <p class="lede">We've "sent" a 6-digit code to ${esc(draftApp.phone)}. This is a demo, so the code is shown below instead of sent by SMS.</p>
+    <div class="otp-box">
+      <div class="lbl">Demo OTP</div>
+      <div class="code">${currentOTP}</div>
+    </div>
+    <div class="field" style="margin-top:6px;"><label>Enter code</label><input type="text" id="otpInput" maxlength="6" inputmode="numeric" placeholder="6-digit code"></div>
+    <div id="otpErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="verifyOtp()">Verify and submit application</button>
+  `;
+}
+async function verifyOtp(){
+  const input = document.getElementById('otpInput');
+  const val = String(input?.value || '').replace(/\D/g,'').trim();
+  const expected = String(currentOTP || '').replace(/\D/g,'').trim();
+  const err = document.getElementById('otpErr');
+  if(!expected || val.length !== 6 || val !== expected){
+    err.textContent = "That code doesn't match. Enter the exact 6-digit Demo OTP shown above.";
+    err.style.display='block';
+    return;
+  }
+  err.style.display='none';
+  const app = {
+    id: genAppId(),
+    ...draftApp,
+    status: 'pending_maker',
+    createdAt: Date.now(),
+    maker: null,
+    checker: null,
+    targetHours: 24,
+  };
+  const body = document.getElementById('body');
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Submitting your application…</div>`;
+  const ok = await saveApp(app);
+  if(!ok){ setView('open-otp'); return; }
+  draftApp = null; currentOTP = null;
+  setView('open-success', {app});
+}
+
+/* ---------- OPEN ACCOUNT: SUCCESS ---------- */
+function viewOpenSuccess(body){
+  const app = vparams.app;
+  if(!app){ setView('home'); return; }
+  body.innerHTML = `
+    <div class="eyebrow">Application received</div>
+    <h1 class="title">You're on your way, ${esc(app.name.split(' ')[0])}</h1>
+    <div class="receipt">
+      <div class="ledger-line"><span class="desc">Application ID</span><span class="fill"></span><span class="amt kv">${esc(app.id)}</span></div>
+      <div class="ledger-line"><span class="desc">Applicant</span><span class="fill"></span><span class="amt kv">${esc(app.name)}</span></div>
+      <div class="ledger-line"><span class="desc">Opening deposit</span><span class="fill"></span><span class="amt kv">${money(app.initialDeposit)}</span></div>
+      <div class="ledger-line"><span class="desc">Submitted</span><span class="fill"></span><span class="amt kv">${fdate(app.createdAt)}</span></div>
+      <div style="margin-top:10px;">${app.status==='approved'||app.status==='rejected'?'':slaBadge(app.createdAt,app.targetHours||24)}</div>
+    </div>
+    <div><span class="stamp pending">Pending review</span></div>
+    <p class="lede">Keep your Application ID safe — you'll need it to track your status and, once approved, to receive your account number.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="setView('track', {prefillId:'${esc(app.id)}'})">Track this application</button>
+      <button class="btn btn-primary" onclick="setView('home')">Back to home</button>
+    </div>
+  `;
+}
+
+/* ---------- TRACK APPLICATION ---------- */
+function viewTrack(body){
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('home')">← Back</button>
+    <div class="eyebrow">Track application</div>
+    <h1 class="title">Check your status</h1>
+    <div class="field"><label>Application ID</label><input type="text" id="trackId" placeholder="APP-XXXXXXXX" value="${esc(vparams.prefillId || '')}"></div>
+    <div id="trackErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doTrack()">Check status</button>
+    <div id="trackResult"></div>
+  `;
+}
+async function doTrack(){
+  const id = document.getElementById('trackId').value.trim().toUpperCase();
+  const err = document.getElementById('trackErr');
+  const resultEl = document.getElementById('trackResult');
+  if(!id){ err.textContent='Enter an application ID.'; err.style.display='block'; return; }
+  err.style.display='none';
+  resultEl.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Looking up your application…</div>`;
+  const app = await getApp(id);
+  if(!app){ resultEl.innerHTML = `<div class="empty">No application found with that ID. Double-check and try again.</div>`; return; }
+  const stampClass = app.status==='pending_maker' || app.status==='pending_checker' ? 'pending' : app.status;
+  const stampLabel = app.status === 'pending_maker' ? 'Pending maker review' : app.status === 'pending_checker' ? 'Pending checker approval' : app.status === 'approved' ? 'Approved' : 'Rejected';
+  let extra = '';
+  if(app.status === 'approved'){
+    extra = `
+      <div class="card" style="margin-top:12px;">
+        <div class="kv">Your account number</div>
+        <div style="font-family:var(--font-mono); font-weight:700; font-size:19px; color:var(--primary-dark); margin-top:2px;">${esc(app.accountNumber)}</div>
+        <div class="helptext" style="margin-top:6px;">Use this account number with the PIN you set to log in.</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="setView('login')">Proceed to login</button>
+    `;
+  } else if(app.status === 'rejected'){
+    extra = `<div class="card" style="margin-top:12px;"><div class="kv">Reason</div><div style="margin-top:4px;">${esc(app.rejectReason || 'Not specified.')}</div></div>`;
+  }
+  resultEl.innerHTML = `
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <div class="kv">${esc(app.id)}</div>
+        <span class="stamp ${stampClass}">${stampLabel}</span>
+      </div>
+      <div class="ledger-line"><span class="desc">Applicant</span><span class="fill"></span><span class="amt kv">${esc(app.name)}</span></div>
+      <div class="ledger-line"><span class="desc">Submitted</span><span class="fill"></span><span class="amt kv">${fdate(app.createdAt)}</span></div>
+    </div>
+    ${extra}
+  `;
+}
+
+/* ---------- CUSTOMER LOGIN ---------- */
+function viewLogin(body){
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('home')">← Back</button>
+    <div class="eyebrow">Existing customer</div>
+    <h1 class="title">Log in to your account</h1>
+    <div class="field"><label>Account number</label><input type="text" id="loginAcc" placeholder="Your account number" inputmode="numeric"></div>
+    <div class="field"><label>4-digit PIN</label><input type="password" id="loginPin" maxlength="4" inputmode="numeric" placeholder="PIN"></div>
+    <div id="loginErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doLogin()">Log in</button>
+  `;
+}
+async function doLogin(){
+  const acc = document.getElementById('loginAcc').value.trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  const err = document.getElementById('loginErr');
+  if(!acc || !pin){ err.textContent='Enter your account number and PIN.'; err.style.display='block'; return; }
+  err.style.display='none';
+  const body = document.getElementById('body');
+  const prevHTML = body.innerHTML;
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Checking your details…</div>`;
+  const cust = await getCustomer(acc);
+  if(!cust || cust.pin !== pin){
+    body.innerHTML = prevHTML;
+    document.getElementById('loginErr').textContent = 'Account number or PIN is incorrect.';
+    document.getElementById('loginErr').style.display='block';
+    return;
+  }
+  session = { role:'customer', account: cust };
+  setView('dashboard');
+}
+
+/* ---------- CUSTOMER DASHBOARD ---------- */
+function viewDashboard(body){
+  if(!session.account){ setView('login'); return; }
+  const c = session.account;
+  const recent = (c.transactions || []).slice(-3).reverse();
+  body.innerHTML = `
+    <div class="eyebrow">Account overview</div>
+    <h1 class="title">Welcome back, ${esc(c.name.split(' ')[0])}</h1>
+    <div class="card balance-display">
+      <div class="lbl">Available balance</div>
+      <div class="num">${money(c.balance)}</div>
+      <div class="helptext" style="margin-top:6px;">Account •••• ${esc(c.accountNumber.slice(-4))}</div>
+    </div>
+    <div class="btn-grid">
+      <button class="tile" onclick="setView('deposit')"><span class="ic">➕</span><span class="tlabel">Deposit</span><span class="tsub">Add funds</span></button>
+      <button class="tile" onclick="setView('withdraw')"><span class="ic">➖</span><span class="tlabel">Withdraw</span><span class="tsub">Take out cash</span></button>
+      <button class="tile" onclick="setView('transfer')"><span class="ic">🔁</span><span class="tlabel">Transfer</span><span class="tsub">Send to another customer</span></button>
+      <button class="tile" onclick="setView('statement')"><span class="ic">📄</span><span class="tlabel">Mini statement</span><span class="tsub">Last 10 transactions</span></button>
+      <button class="tile" onclick="setView('service')"><span class="ic">🛎️</span><span class="tlabel">Service requests</span><span class="tsub">Raise or track a request</span></button>
+      <button class="tile" onclick="doLogout()"><span class="ic">🚪</span><span class="tlabel">Log out</span><span class="tsub">End this session</span></button>
+    </div>
+    ${recent.length ? `
+      <div class="eyebrow" style="margin-top:6px;">Recent activity</div>
+      <div class="card">
+        ${recent.map(t => `<div class="ledger-line"><span class="desc">${esc(t.note)}</span><span class="fill"></span><span class="amt ${t.amount>=0?'pos':'neg'}">${t.amount>=0?'+':''}${money(t.amount)}</span></div>`).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+function doLogout(){ session = {role:null, account:null}; setView('home'); }
+async function refreshSession(){
+  if(session.role==='customer' && session.account){
+    const fresh = await getCustomer(session.account.accountNumber);
+    if(fresh) session.account = fresh;
+  }
+}
+
+/* ---------- DEPOSIT ---------- */
+function viewDeposit(body){
+  if(!session.account){ setView('login'); return; }
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('dashboard')">← Back to account</button>
+    <div class="eyebrow">Deposit</div>
+    <h1 class="title">Add funds to your account</h1>
+    <div class="field"><label>Amount</label><input type="number" id="depAmt" placeholder="Enter amount" min="1"></div>
+    <div id="depErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doDeposit()">Confirm deposit</button>
+  `;
+}
+async function doDeposit(){
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  const err = document.getElementById('depErr');
+  if(!amt || amt <= 0){ err.textContent='Enter a valid amount.'; err.style.display='block'; return; }
+  err.style.display='none';
+  const body = document.getElementById('body');
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Processing your deposit…</div>`;
+  const c = session.account;
+  c.balance = (c.balance || 0) + amt;
+  c.transactions = c.transactions || [];
+  c.transactions.push({ id: genSrId(), type:'deposit', amount: amt, balanceAfter: c.balance, note:'Deposit', timestamp: Date.now() });
+  await saveCustomer(c);
+  toast('Deposit successful.');
+  showTxReceipt('Deposit confirmed', amt, c.balance);
+}
+function showTxReceipt(title, amount, balanceAfter){
+  const body = document.getElementById('body');
+  body.innerHTML = `
+    <div class="eyebrow">Receipt</div>
+    <h1 class="title">${esc(title)}</h1>
+    <div class="receipt">
+      <div class="ledger-line"><span class="desc">Amount</span><span class="fill"></span><span class="amt ${amount>=0?'pos':'neg'}">${amount>=0?'+':''}${money(amount)}</span></div>
+      <div class="ledger-line"><span class="desc">New balance</span><span class="fill"></span><span class="amt kv">${money(balanceAfter)}</span></div>
+      <div class="ledger-line"><span class="desc">Time</span><span class="fill"></span><span class="amt kv">${fdate(Date.now())}</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="setView('dashboard')">Back to account</button>
+  `;
+}
+
+/* ---------- WITHDRAW ---------- */
+function viewWithdraw(body){
+  if(!session.account){ setView('login'); return; }
+  const c = session.account;
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('dashboard')">← Back to account</button>
+    <div class="eyebrow">Withdraw</div>
+    <h1 class="title">Take out cash</h1>
+    <p class="lede">Available balance: <b class="kv">${money(c.balance)}</b></p>
+    <div class="field"><label>Amount</label><input type="number" id="wdAmt" placeholder="Enter amount" min="1"></div>
+    <div id="wdErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doWithdraw()">Confirm withdrawal</button>
+  `;
+}
+async function doWithdraw(){
+  const amt = parseFloat(document.getElementById('wdAmt').value);
+  const err = document.getElementById('wdErr');
+  const c = session.account;
+  if(!amt || amt <= 0){ err.textContent='Enter a valid amount.'; err.style.display='block'; return; }
+  if(amt > c.balance){
+    raiseException('Declined withdrawal', 'Withdrawal requested above available balance for account ••••'+c.accountNumber.slice(-4), amt, 'Medium', c.accountNumber);
+    err.innerHTML = `<span class="stamp rejected" style="margin-right:6px;">Declined</span> Insufficient balance — available ${money(c.balance)}.`;
+    err.style.display='block';
+    return;
+  }
+  err.style.display='none';
+  const body = document.getElementById('body');
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Processing your withdrawal…</div>`;
+  c.balance = c.balance - amt;
+  c.transactions = c.transactions || [];
+  c.transactions.push({ id: genSrId(), type:'withdrawal', amount: -amt, balanceAfter: c.balance, note:'Withdrawal', timestamp: Date.now() });
+  await saveCustomer(c);
+  toast('Withdrawal successful.');
+  showTxReceipt('Withdrawal confirmed', -amt, c.balance);
+}
+
+/* ---------- TRANSFER ---------- */
+function viewTransfer(body){
+  if(!session.account){ setView('login'); return; }
+  const c = session.account;
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('dashboard')">← Back to account</button>
+    <div class="eyebrow">Transfer</div>
+    <h1 class="title">Send money to another customer</h1>
+    <p class="lede">Available balance: <b class="kv">${money(c.balance)}</b></p>
+    <div class="field"><label>Recipient account number</label><input type="text" id="trAcc" placeholder="Recipient's account number" inputmode="numeric"></div>
+    <div class="field"><label>Amount</label><input type="number" id="trAmt" placeholder="Enter amount" min="1"></div>
+    <div class="field"><label>Note (optional)</label><input type="text" id="trNote" placeholder="What's this for?"></div>
+    <div id="trErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doTransfer()">Send transfer</button>
+  `;
+}
+async function doTransfer(){
+  const recAcc = document.getElementById('trAcc').value.trim();
+  const amt = parseFloat(document.getElementById('trAmt').value);
+  const note = document.getElementById('trNote').value.trim();
+  const err = document.getElementById('trErr');
+  const c = session.account;
+  if(!recAcc || !amt || amt <= 0){ err.textContent='Enter a recipient account and a valid amount.'; err.style.display='block'; return; }
+  if(recAcc === c.accountNumber){ err.textContent='You cannot transfer to your own account.'; err.style.display='block'; return; }
+  if(amt > c.balance){
+    raiseException('Declined withdrawal', 'Withdrawal requested above available balance for account ••••'+c.accountNumber.slice(-4), amt, 'Medium', c.accountNumber);
+    err.innerHTML = `<span class="stamp rejected" style="margin-right:6px;">Declined</span> Insufficient balance — available ${money(c.balance)}.`;
+    err.style.display='block';
+    return;
+  }
+  err.style.display='none';
+  const body = document.getElementById('body');
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Finding recipient account…</div>`;
+  const recipient = await getCustomer(recAcc);
+  if(!recipient){
+    await raiseException('Failed transfer', 'Recipient account '+recAcc+' was not found', amt, 'High', recAcc);
+    render();
+    document.getElementById('trErr').textContent = 'No account found with that number.';
+    document.getElementById('trErr').style.display='block';
+    return;
+  }
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Sending transfer…</div>`;
+  c.balance -= amt;
+  c.transactions = c.transactions || [];
+  c.transactions.push({ id: genSrId(), type:'transfer_out', amount: -amt, balanceAfter: c.balance, note: `To ${recipient.name} (${recAcc.slice(-4)})${note?': '+note:''}`, timestamp: Date.now() });
+  recipient.balance = (recipient.balance || 0) + amt;
+  recipient.transactions = recipient.transactions || [];
+  recipient.transactions.push({ id: genSrId(), type:'transfer_in', amount: amt, balanceAfter: recipient.balance, note: `From ${c.name} (${c.accountNumber.slice(-4)})${note?': '+note:''}`, timestamp: Date.now() });
+  await saveCustomer(c);
+  await saveCustomer(recipient);
+  toast('Transfer sent.');
+  showTxReceipt('Transfer sent to ' + recipient.name, -amt, c.balance);
+}
+
+/* ---------- MINI STATEMENT ---------- */
+function viewStatement(body){
+  if(!session.account){ setView('login'); return; }
+  const c = session.account;
+  const txs = (c.transactions || []).slice(-10).reverse();
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('dashboard')">← Back to account</button>
+    <div class="eyebrow">Mini statement</div>
+    <h1 class="title">Last ${txs.length} transaction${txs.length===1?'':'s'}</h1>
+    <div class="receipt">
+      ${txs.length ? txs.map(t => `
+        <div class="ledger-line">
+          <span class="desc">${fdate(t.timestamp).split(',')[0]} · ${esc(t.note)}</span>
+          <span class="fill"></span>
+          <span class="amt ${t.amount>=0?'pos':'neg'}">${t.amount>=0?'+':''}${money(t.amount)}</span>
+        </div>
+      `).join('') : `<div class="empty">No transactions yet.</div>`}
+    </div>
+    <div class="card" style="text-align:right;">
+      <span class="kv">Current balance: </span><b class="kv">${money(c.balance)}</b>
+    </div>
+  `;
+}
+
+/* ---------- SERVICE REQUESTS ---------- */
+function viewService(body){
+  if(!session.account){ setView('login'); return; }
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('dashboard')">← Back to account</button>
+    <div class="eyebrow">Service requests</div>
+    <h1 class="title">Need help with something?</h1>
+    <div class="tabs">
+      <div class="tab ${srTab==='new'?'active':''}" onclick="srTab='new'; setView('service');">New request</div>
+      <div class="tab ${srTab==='mine'?'active':''}" onclick="srTab='mine'; setView('service');">My requests</div>
+    </div>
+    <div id="srBody"></div>
+  `;
+  const srBody = document.getElementById('srBody');
+  if(srTab === 'new'){
+    srBody.innerHTML = `
+      <div class="field"><label>Request type</label>
+        <select id="srType">
+          <option>Cheque book request</option>
+          <option>Duplicate statement</option>
+          <option>Card block or replacement</option>
+          <option>Update contact details</option>
+          <option>General query</option>
+        </select>
+      </div>
+      <div class="field"><label>Details</label><textarea id="srDesc" placeholder="Describe what you need"></textarea></div>
+      <div id="srErr" class="field-error" style="display:none;"></div>
+      <button class="btn btn-primary" onclick="submitSR()">Submit request</button>
+    `;
+  } else {
+    srBody.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Loading your requests…</div>`;
+    loadMySRs();
+  }
+}
+async function submitSR(){
+  const type = document.getElementById('srType').value;
+  const desc = document.getElementById('srDesc').value.trim();
+  const err = document.getElementById('srErr');
+  if(!desc){ err.textContent = 'Add a short description of your request.'; err.style.display='block'; return; }
+  err.style.display='none';
+  const c = session.account;
+  const sr = { id: genSrId(), accountNumber: c.accountNumber, customerName: c.name, type, description: desc, status:'open', createdAt: Date.now() };
+  const srBody = document.getElementById('srBody');
+  srBody.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Submitting your request…</div>`;
+  await saveSR(sr);
+  srBody.innerHTML = `
+    <div class="card">
+      <span class="stamp open">In progress</span>
+      <p class="lede" style="margin-top:10px;">Your request <b class="kv">${esc(sr.id)}</b> has been logged. Our team will follow up.</p>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:12px;" onclick="srTab='mine'; setView('service');">View my requests</button>
+  `;
+}
+async function loadMySRs(){
+  const all = await listSRs();
+  const mine = all.filter(s => s.accountNumber === session.account.accountNumber);
+  const srBody = document.getElementById('srBody');
+  if(!srBody) return;
+  srBody.innerHTML = mine.length ? mine.map(s => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <b style="font-family:var(--font-display); font-size:14.5px;">${esc(s.type)}</b>
+        <span class="stamp ${s.status==='open'&&slaInfo(s.createdAt,24).status==='breached'?'rejected':s.status}">${s.status==='open'&&slaInfo(s.createdAt,24).status==='breached'?'Escalated':s.status==='open'?'In progress':'Resolved'}</span>
+      </div>
+      <p class="lede" style="margin-top:6px;">${esc(s.description)}</p>
+      <div class="helptext" style="margin-top:6px;">${esc(s.id)} · ${fdate(s.createdAt)}</div>
+    </div>
+  `).join('') : `<div class="empty">You haven't raised any requests yet.</div>`;
+}
+
+/* ---------- OPS LOGIN ---------- */
+function viewOpsLogin(body){
+  body.innerHTML = `
+    <button class="back-link" onclick="setView('home')">← Back</button>
+    <div class="eyebrow">Staff access</div>
+    <h1 class="title">Operations dashboard login</h1>
+    <div class="field"><label>Staff password</label><input type="password" id="opsPin" placeholder="Enter staff password"></div>
+    <div class="helptext" style="margin:-6px 0 12px;">Demo password: <b class="kv">ops123</b></div>
+    <div id="opsLoginErr" class="field-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="doOpsLogin()">Log in to dashboard</button>
+  `;
+}
+function doOpsLogin(){
+  const pin = document.getElementById('opsPin').value.trim();
+  if(pin !== 'ops123'){
+    const err = document.getElementById('opsLoginErr');
+    err.textContent = 'Incorrect staff password.'; err.style.display='block';
+    return;
+  }
+  session = { role:'ops', account:null };
+  opsTab = 'applications';
+  setView('ops-dashboard');
+}
+
+/* ---------- OPS DASHBOARD ---------- */
+function viewOpsDashboard(body){
+  if(session.role !== 'ops'){ setView('ops-login'); return; }
+  body.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div>Loading the ledger…</div>`;
+  loadOpsData();
+}
+async function loadOpsData(){
+  const [apps, custs, srs, audits, exceptions] = await Promise.all([listApps(), listCustomers(), listSRs(), listAudits(), listExceptions()]);
+  opsData = { apps, custs, srs, audits, exceptions };
+  renderOpsDashboard();
+}
+function renderOpsDashboard(){
+  if(!opsData) return;
+  const body=document.getElementById('body'); if(!body)return;
+  const {apps,custs,srs,audits=[],exceptions=[]}=opsData;
+  const makerQ=apps.filter(a=>a.status==='pending_maker').length;
+  const checkerQ=apps.filter(a=>a.status==='pending_checker').length;
+  const breaches=apps.filter(a=>!['approved','rejected'].includes(a.status)&&slaInfo(a.createdAt,a.targetHours||24).status==='breached').length+
+    srs.filter(x=>x.status==='open'&&slaInfo(x.createdAt,24).status==='breached').length;
+  const openEx=exceptions.filter(x=>x.status==='open').length;
+  body.innerHTML=`
+    <div class="eyebrow">Operations control center</div>
+    <h1 class="title">Branch operations</h1>
+    <div class="metric-grid">
+      <div class="metric"><div class="mlbl">Maker queue</div><div class="mnum">${makerQ}</div></div>
+      <div class="metric"><div class="mlbl">Checker queue</div><div class="mnum">${checkerQ}</div></div>
+      <div class="metric"><div class="mlbl">SLA breaches</div><div class="mnum">${breaches}</div></div>
+      <div class="metric"><div class="mlbl">Open exceptions</div><div class="mnum">${openEx}</div></div>
+      <div class="metric"><div class="mlbl">Customers</div><div class="mnum">${custs.length}</div></div>
+      <div class="metric"><div class="mlbl">Open requests</div><div class="mnum">${srs.filter(x=>x.status==='open').length}</div></div>
+    </div>
+    <div class="tabs" style="margin-top:8px;">
+      <div class="tab ${opsTab==='overview'?'active':''}" onclick="opsTab='overview';renderOpsDashboard()">Overview</div>
+      <div class="tab ${opsTab==='applications'?'active':''}" onclick="opsTab='applications';renderOpsDashboard()">Maker–Checker</div>
+      <div class="tab ${opsTab==='requests'?'active':''}" onclick="opsTab='requests';renderOpsDashboard()">Requests</div>
+      <div class="tab ${opsTab==='exceptions'?'active':''}" onclick="opsTab='exceptions';renderOpsDashboard()">Exceptions</div>
+      <div class="tab ${opsTab==='audit'?'active':''}" onclick="opsTab='audit';renderOpsDashboard()">Audit trail</div>
+      <div class="tab ${opsTab==='mis'?'active':''}" onclick="opsTab='mis';renderOpsDashboard()">MIS summary</div>
+    </div>
+    <div id="opsTabBody"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-ghost" onclick="setView('home')">← Back to home</button>
+      <button class="btn btn-ghost" onclick="doLogout()">Log out of staff terminal</button>
+    </div>`;
+  const el=document.getElementById('opsTabBody');
+  if(opsTab==='overview') renderOpsOverview(el,apps,srs,exceptions);
+  else if(opsTab==='applications') renderOpsApplications(el);
+  else if(opsTab==='requests') renderOpsRequests(el);
+  else if(opsTab==='exceptions') renderOpsExceptions(el);
+  else if(opsTab==='mis') renderOpsMIS(el,apps,srs);
+  else renderOpsAudit(el,audits);
+}
+function renderOpsOverview(el,apps,srs,exceptions){
+  const urgent=[
+    ...apps.filter(a=>!['approved','rejected'].includes(a.status)&&slaInfo(a.createdAt,a.targetHours||24).status==='breached').map(a=>({kind:'Application',id:a.id,text:a.name})),
+    ...srs.filter(x=>x.status==='open'&&slaInfo(x.createdAt,24).status==='breached').map(x=>({kind:'Service request',id:x.id,text:x.type}))
+  ];
+  el.innerHTML=`<div class="ops-section-title">Today's control view</div>
+    <div class="card"><div class="mini-note">Maker–checker authorization, SLA monitoring, exception resolution and a complete activity log are managed from this control center.</div></div>
+    <div class="ops-section-title" style="margin-top:14px;">Attention required</div>
+    ${urgent.length?urgent.map(x=>`<div class="card"><span class="status-chip status-bad">SLA BREACHED</span><div style="margin-top:7px;"><b>${esc(x.kind)}</b> · ${esc(x.id)}</div><div class="mini-note">${esc(x.text)}</div></div>`).join(''):`<div class="card"><span class="status-chip status-good">NO CURRENT SLA BREACHES</span></div>`}
+    <div class="ops-section-title" style="margin-top:14px;">Open exceptions</div>
+    <div class="card"><b>${exceptions.filter(x=>x.status==='open').length}</b> items waiting for review.</div>`;
+}
+function renderOpsApplications(el){
+  const apps=opsData.apps;
+  if(!apps.length){el.innerHTML=`<div class="empty">No applications submitted yet.</div>`;return;}
+  el.innerHTML=apps.map(a=>{
+    const label=a.status==='pending_maker'?'Maker review':a.status==='pending_checker'?'Checker approval':a.status==='approved'?'Approved':'Rejected';
+    const stamp=a.status==='pending_maker'||a.status==='pending_checker'?'pending':a.status;
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><b style="font-family:var(--font-display);font-size:15px;">${esc(a.name)}</b><span class="stamp ${stamp}">${label}</span></div>
+      <div class="helptext">${esc(a.id)} · ${fdate(a.createdAt)}</div>
+      <div style="margin-top:9px;">${a.status==='approved'||a.status==='rejected'?'':slaBadge(a.createdAt,a.targetHours||24)}</div>
+      <div class="ledger-line"><span class="desc">Deposit</span><span class="fill"></span><span class="amt kv">${money(a.initialDeposit)}</span></div>
+      ${a.maker?`<div class="mini-note">Maker: <b>${esc(a.maker.name)}</b> · ${fdate(a.maker.timestamp)}</div>`:''}
+      ${a.checker?`<div class="mini-note">Checker: <b>${esc(a.checker.name)}</b> · ${fdate(a.checker.timestamp)}</div>`:''}
+      ${a.status==='pending_maker'?`<button class="btn btn-primary" style="margin-top:10px;min-height:42px;" onclick="sendToChecker('${esc(a.id)}')">Maker: submit to checker</button>`:''}
+      ${a.status==='pending_checker'?`<div class="btn-row" style="margin-top:10px;"><button class="btn btn-primary" style="min-height:42px;" onclick="approveApp('${esc(a.id)}')">Checker: approve</button><button class="btn btn-danger" style="min-height:42px;" onclick="toggleRejectBox('${esc(a.id)}')">Reject</button></div>
+      <div id="rejectBox-${esc(a.id)}" style="display:none;margin-top:10px;"><textarea id="rejectReason-${esc(a.id)}" placeholder="Reason for rejection"></textarea><button class="btn btn-danger" style="margin-top:8px;" onclick="rejectApp('${esc(a.id)}')">Confirm rejection</button></div>`:''}
+      ${a.status==='approved'?`<div class="mini-note" style="margin-top:7px;">Account: ${esc(a.accountNumber||'—')}</div>`:''}
+      ${a.status==='rejected'?`<div class="mini-note" style="margin-top:7px;">Reason: ${esc(a.rejectReason||'—')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+async function sendToChecker(id){
+  const app=opsData.apps.find(a=>a.id===id);if(!app)return;
+  app.status='pending_checker';app.maker={name:'Maker Officer',timestamp:Date.now()};
+  await saveApp(app);await addAudit('Maker Officer','Reviewed and submitted application to checker',id,'Account Opening');
+  toast('Application sent to checker.');await loadOpsData();
+}
+function renderOpsExceptions(el){
+  const xs=opsData.exceptions||[];
+  if(!xs.length){el.innerHTML=`<div class="empty">No transaction exceptions recorded.</div>`;return;}
+  el.innerHTML=xs.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;"><b>${esc(x.type)}</b><span class="status-chip ${x.status==='open'?(x.priority==='High'?'status-bad':'status-warn'):'status-good'}">${x.status}</span></div>
+    <div class="mini-note">${esc(x.id)} · ${fdate(x.createdAt)}</div><p class="lede" style="margin-top:7px;">${esc(x.details)}</p>
+    <div class="mini-note">Priority: <span class="priority-${String(x.priority||'medium').toLowerCase()}">${esc(x.priority||'Medium')}</span>${x.amount?' · '+money(x.amount):''}</div>
+    ${x.status==='open'?`<button class="btn btn-ghost" style="margin-top:9px;min-height:40px;" onclick="resolveException('${esc(x.id)}')">Mark resolved</button>`:`<div class="mini-note" style="margin-top:8px;">Resolved by ${esc(x.resolvedBy||'Operations Officer')}</div>`}</div>`).join('');
+}
+async function resolveException(id){
+  const x=opsData.exceptions.find(e=>e.id===id);if(!x)return;x.status='resolved';x.resolvedBy='Operations Officer';x.resolvedAt=Date.now();
+  await saveException(x);await addAudit('Operations Officer','Resolved exception',id,'Exception Management');toast('Exception resolved.');await loadOpsData();
+}
+function renderOpsMIS(el,apps,srs){
+  const total=apps.length;
+  const approved=apps.filter(a=>a.status==='approved').length;
+  const resolved=srs.filter(x=>x.status==='resolved').length;
+  const open=srs.filter(x=>x.status==='open').length;
+  const activeApps=apps.filter(a=>['pending_maker','pending_checker','approved'].includes(a.status));
+  const within=activeApps.filter(a=>a.status==='approved'||slaInfo(a.createdAt,a.targetHours||24).status==='within').length;
+  const slaPct=activeApps.length?Math.round((within/activeApps.length)*100):100;
+  el.innerHTML=`
+    <div class="ops-section-title">Management information summary</div>
+    <div class="mini-note">A quick operational snapshot based on the activity recorded in this demo.</div>
+    <div class="metric-grid" style="margin-top:12px;">
+      <div class="metric"><div class="mlbl">Applications</div><div class="mnum">${total}</div><div class="mini-note">${approved} approved</div></div>
+      <div class="metric"><div class="mlbl">Approval rate</div><div class="mnum">${total?Math.round((approved/total)*100):0}%</div><div class="mini-note">Approved / total</div></div>
+      <div class="metric"><div class="mlbl">SLA compliance</div><div class="mnum">${slaPct}%</div><div class="mini-note">Current application view</div></div>
+      <div class="metric"><div class="mlbl">Requests</div><div class="mnum">${srs.length}</div><div class="mini-note">${open} open · ${resolved} resolved</div></div>
+    </div>
+    <div class="ops-section-title" style="margin-top:16px;">Service request status</div>
+    <div class="card">
+      <div class="ledger-line"><span class="desc">Open</span><span class="fill"></span><span class="amt kv">${open}</span></div>
+      <div class="ledger-line"><span class="desc">Resolved</span><span class="fill"></span><span class="amt kv">${resolved}</span></div>
+      <div class="ledger-line"><span class="desc">Resolution rate</span><span class="fill"></span><span class="amt kv">${srs.length?Math.round((resolved/srs.length)*100):0}%</span></div>
+    </div>
+    <div class="ops-section-title" style="margin-top:16px;">Operational takeaway</div>
+    <div class="card"><div class="mini-note">Use this summary to quickly identify application workload, approval progress, SLA performance and service request closure.</div></div>`;
+}
+function renderOpsAudit(el,audits){
+  if(!audits.length){el.innerHTML=`<div class="empty">No operations activity logged yet.</div>`;return;}
+  el.innerHTML=audits.slice(0,30).map(a=>`<div class="row-item"><div><b>${esc(a.action)}</b><div class="mini-note">${esc(a.staff)} · ${esc(a.module)} · ${esc(a.refId)}</div></div><div class="mini-note">${fdate(a.timestamp)}</div></div>`).join('');
+}
+function toggleRejectBox(id){
+  const box = document.getElementById('rejectBox-'+id);
+  if(box) box.style.display = box.style.display==='none' ? 'block' : 'none';
+}
+async function approveApp(id){
+  const app = opsData.apps.find(a => a.id === id);
+  if(!app) return;
+  toast('Approving application…');
+  const accountNumber = genAccountNumber();
+  const customer = {
+    accountNumber, name: app.name, email: app.email, phone: app.phone, pin: app.pin,
+    balance: app.initialDeposit,
+    transactions: [{ id: genSrId(), type:'deposit', amount: app.initialDeposit, balanceAfter: app.initialDeposit, note:'Opening deposit', timestamp: Date.now() }],
+    createdAt: Date.now(),
+  };
+  await saveCustomer(customer);
+  app.status = 'approved';
+  app.accountNumber = accountNumber;
+  app.checker = {name:'Checker Officer', timestamp:Date.now(), decision:'approved'};
+  await saveApp(app);
+  await addAudit('Checker Officer','Approved application and activated account',id,'Account Opening');
+  toast('Account opened: ' + accountNumber);
+  await loadOpsData();
+}
+async function rejectApp(id){
+  const app = opsData.apps.find(a => a.id === id);
+  if(!app) return;
+  const reason = document.getElementById('rejectReason-'+id).value.trim();
+  app.status = 'rejected';
+  app.rejectReason = reason || 'Did not meet account opening criteria.';
+  app.checker = {name:'Checker Officer', timestamp:Date.now(), decision:'rejected'};
+  await saveApp(app);
+  await addAudit('Checker Officer','Rejected application',id,'Account Opening');
+  toast('Application rejected.');
+  await loadOpsData();
+}
+function renderOpsCustomers(el){
+  const custs = opsData.custs;
+  if(!custs.length){ el.innerHTML = `<div class="empty">No customers yet.</div>`; return; }
+  el.innerHTML = custs.map(c => `
+    <div class="row-item">
+      <div>
+        <b style="font-family:var(--font-display); font-size:14px;">${esc(c.name)}</b>
+        <div class="helptext">•••• ${esc(c.accountNumber.slice(-4))} · joined ${fdate(c.createdAt).split(',')[0]}</div>
+      </div>
+      <div class="kv" style="font-weight:600;">${money(c.balance)}</div>
+    </div>
+  `).join('');
+}
+function renderOpsRequests(el){
+  const srs = opsData.srs;
+  if(!srs.length){ el.innerHTML = `<div class="empty">No service requests yet.</div>`; return; }
+  el.innerHTML = srs.map(s => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <b style="font-family:var(--font-display); font-size:14px;">${esc(s.type)}</b>
+        <span class="stamp ${s.status==='open'&&slaInfo(s.createdAt,24).status==='breached'?'rejected':s.status}">${s.status==='open'&&slaInfo(s.createdAt,24).status==='breached'?'Escalated':s.status==='open'?'In progress':'Resolved'}</span>
+      </div>
+      <div class="helptext" style="margin-top:4px;">${esc(s.customerName)} · •••• ${esc(s.accountNumber.slice(-4))} · ${fdate(s.createdAt)}</div>
+      <p class="lede" style="margin-top:6px;">${esc(s.description)}</p>
+      ${s.status==='open' ? `<button class="btn btn-ghost" style="margin-top:8px; min-height:40px;" onclick="resolveSR('${esc(s.id)}')">Mark resolved</button>` : ''}
+    </div>
+  `).join('');
+}
+async function resolveSR(id){
+  const sr = opsData.srs.find(s => s.id === id);
+  if(!sr) return;
+  sr.status = 'resolved';
+  sr.resolvedAt = Date.now();
+  await saveSR(sr);
+  await addAudit('Operations Officer','Resolved service request',id,'Service Request');
+  toast('Request marked resolved.');
+  await loadOpsData();
+}
+
+/* ---------- boot ---------- */
+render();
+</script>
+</body>
+</html>
